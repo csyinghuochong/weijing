@@ -225,6 +225,7 @@ namespace ET
         public const int TikTok = 5;
         public const int Google = 6;
         public const int XiaoQi = 7;
+        public const int Aptoide = 8;
     }
 
     public static class ReddotType

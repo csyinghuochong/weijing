@@ -13,7 +13,8 @@
         "Unity.Services.Core.Environments",
         "Google.SignIn",
         "TapSDK.Login.Runtime",
-        "Google.Play.Games"
+        "Google.Play.Games",
+        "AptoideUnityBillingSDK.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

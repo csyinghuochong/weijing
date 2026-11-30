@@ -1,0 +1,8 @@
+<linker>
+  <assembly fullname="AptoideUnityBillingSDK.Runtime" preserve="all" />
+  <assembly fullname="Unity.Mono">
+    <type fullname="AptoidePaymentManager" preserve="all" />
+    <type fullname="AptoidePaymentReceipt" preserve="all" />
+    <type fullname="AptoidePendingPayments" preserve="all" />
+  </assembly>
+</linker>
