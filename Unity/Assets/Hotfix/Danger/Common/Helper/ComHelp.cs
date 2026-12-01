@@ -909,12 +909,13 @@ namespace ET
 
         public static bool IsCanPaiMai_Recharge( Unit unit )
         {
-            return unit.GetComponent<NumericComponent>().GetAsInt(NumericType.RechargeNumber) > 0;  
+            return true;// unit.GetComponent<NumericComponent>().GetAsInt(NumericType.RechargeNumber) > 0;  
         }
 
         public static bool IsCanPaiMai_KillBoss(List<KeyValuePair> monsterlist, int lv)
         {
-            int number = 0;
+            return true;
+            /*int number = 0;
 
             for (int i = 0; i < monsterlist.Count; i++)
             {
@@ -929,7 +930,7 @@ namespace ET
                     number++;
                 }
             }
-            return number >= 3;
+            return number >= 3;*/
         }
 
         public static int KillBoss_Lv_Number(List<KeyValuePair> monsterlist, int lv)
