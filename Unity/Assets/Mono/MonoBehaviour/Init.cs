@@ -1,4 +1,4 @@
-﻿using cn.sharesdk.unity3d;
+using cn.sharesdk.unity3d;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -37,7 +37,7 @@ using UnityEngine.iOS;
 
 #if UNITY_ANDROID
 
-#if Google7
+#if Google7 || Aptoide10
 using Google;
 using GooglePlayGames;
 using GooglePlayGames.BasicApi;
@@ -47,7 +47,7 @@ using UnityEngine.SocialPlatforms;
 #endif
 #if UNITY_ANDROID
 #if UNITY_2022_1_OR_NEWER
-#if !Google7 && !TikTokGuanFu8
+#if !Google7 && !Aptoide10 && !TikTokGuanFu8
 using TapSDK.Login;
 #endif
 #endif
@@ -282,6 +282,10 @@ namespace ET
             Log.ILog.Debug("unity111  XiaoQi9=true");
             this.Platform = 9;
             this.Apk_Extension = "xiaoqi";
+# elif Aptoide10
+			Log.ILog.Debug("unity111  Aptoide10=true");
+            this.Platform = 10;
+            this.Apk_Extension = "aptoide";
 #elif QuDao
 			Log.ILog.Debug("unity111  QuDaoMuBao=true");
 			this.Platform = 100;
@@ -793,7 +797,7 @@ namespace ET
             await ETTask.CompletedTask;
 #if UNITY_ANDROID
 #if UNITY_2022_1_OR_NEWER
-#if !Google7 && !TikTokGuanFu8
+#if !Google7 && !Aptoide10 && !TikTokGuanFu8
             if (this.BigVersion >= 24)
             {
                 Log.ILog.Debug("TapTapLogin v4 TDSUser.GetCurrent");
@@ -893,7 +897,7 @@ namespace ET
 
 #if UNITY_ANDROID
 #if UNITY_2022_1_OR_NEWER
-#if !Google7 && !TikTokGuanFu8
+#if !Google7 && !Aptoide10 && !TikTokGuanFu8
             if (this.BigVersion >= 24)
             {
                 TapSDK.Login.TapTapLogin.Instance.Logout(); 
@@ -1530,7 +1534,7 @@ namespace ET
 #endif
 
 #if UNITY_ANDROID
-#if Google7
+#if Google7 || Aptoide10
 
 			// 新的登陆方式
 			// 配置登录选项，请求用户信息权限
@@ -1550,7 +1554,7 @@ namespace ET
         }
 
 #if UNITY_ANDROID
-#if Google7
+#if Google7 || Aptoide10
 
 		public void ProcessAuthentication(SignInStatus status)
 		{

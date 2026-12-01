@@ -935,5 +935,9 @@ namespace ET
 		 public const ushort Center2C_QueryAccountResponse = 10932;
 		 public const ushort C2M_PetTupoRequest = 10933;
 		 public const ushort M2C_PetTupoResponse = 10934;
+		 public const ushort C2M_AptoideCreateOrderRequest = 10935;
+		 public const ushort M2C_AptoideCreateOrderResponse = 10936;
+		 public const ushort C2M_AptoideVerifyPurchaseRequest = 10937;
+		 public const ushort M2C_AptoideVerifyPurchaseResponse = 10938;
 	}
 }

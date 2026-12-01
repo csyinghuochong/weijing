@@ -205,6 +205,8 @@ namespace ET
             }
 
             UI uIMain = UIHelper.GetUI(zoneScene, UIType.UIMain);
+            if (GlobalHelp.GetPlatform() == 10)
+                AptoidePaymentManager.GetOrCreate().RefreshPurchases();
             if (uIMain != null)
             {
                 uIMain.GetComponent<UIMainComponent>().OnRelinkUpdate();

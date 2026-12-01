@@ -244,6 +244,10 @@ namespace ET
 		[ProtoMember(3)]
 		public List<byte[]> EntityBytes = new List<byte[]>();
 
+// 默认 false 保留原异步回复行为；关键业务设为 true，等待落库完成后回复。
+		[ProtoMember(4)]
+		public bool WaitForSave { get; set; }
+
 	}
 
 	[Message(MongoOpcode.D2M_SaveUnit)]

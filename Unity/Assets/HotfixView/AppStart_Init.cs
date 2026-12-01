@@ -69,6 +69,11 @@ namespace ET
                 Game.Scene.AddComponent<GooglePurchasingComponent>();
                 ServerHelper.InitServerList("StartConfig/Google");
             }
+            else if (GlobalHelp.GetPlatform() == 10)
+            {
+                AptoidePaymentHelper.Initialize();
+                ServerHelper.InitServerList("StartConfig/Google");
+            }
             else
             {
                 if (GlobalHelp.IsOutNetMode)

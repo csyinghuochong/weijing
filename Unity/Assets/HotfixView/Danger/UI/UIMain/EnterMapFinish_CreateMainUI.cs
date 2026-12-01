@@ -51,6 +51,7 @@ namespace ET
 				}
 			}
 
+            AptoidePaymentHelper.EnterGame(zoneScene);
 			if (GlobalHelp.GetPlatform() == 100)
             {
                 CreateRoleInfo createRoleInfo = accountInfoComponent.CreateRoleList.FirstOrDefault(p => p.UserID == accountInfoComponent.CurrentRoleId);

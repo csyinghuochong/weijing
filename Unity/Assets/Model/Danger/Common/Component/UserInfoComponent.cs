@@ -63,6 +63,8 @@ namespace ET
       
         public UserInfo UserInfo = new UserInfo();
 #if SERVER
+        // Stored with the diamond balance in the same Mongo document for replay protection.
+        public List<AptoidePaymentOrder> AptoidePaymentOrders = new List<AptoidePaymentOrder>();
          public string Account;
          public string Password;
           /// <summary>

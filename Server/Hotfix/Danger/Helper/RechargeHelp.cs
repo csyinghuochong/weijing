@@ -109,6 +109,8 @@ namespace ET
             };
             long accountZone = DBHelper.GetAccountCenter();
             Center2A_RechargeResponse saveAccount = (Center2A_RechargeResponse)await ActorMessageSenderComponent.Instance.Call(accountZone, rechargeRequest);
+            if (ordinfo.StartsWith("Aptoide:", StringComparison.Ordinal) && saveAccount.Error != ErrorCode.ERR_Success)
+                throw new InvalidOperationException("Aptoide account history has not been persisted.");
         }
 
         /// <summary>

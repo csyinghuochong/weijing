@@ -92,9 +92,9 @@ namespace ET
                 self.ButtonWeiXin.SetActive(false);
             }
 
-            if (GlobalHelp.GetPlatform() == 7 || GameSettingLanguge.Language == 1)
+            if (GlobalHelp.GetPlatform() == 7 || GlobalHelp.GetPlatform() == 10 || GameSettingLanguge.Language == 1)
             {
-                self.PayType = PayTypeEnum.Google;
+                self.PayType = GlobalHelp.GetPlatform() == 10 ? PayTypeEnum.Aptoide : PayTypeEnum.Google;
                 self.ImageSelect1.SetActive(false);
                 self.ImageSelect2.SetActive(false);
                 self.ButtonAliPay.SetActive(false);
@@ -141,7 +141,7 @@ namespace ET
                 return;
             }
             self.AssetPath = path;
-            if (GlobalHelp.GetPlatform() == 7 || GameSettingLanguge.Language == 1)
+            if (GlobalHelp.GetPlatform() == 7 || GlobalHelp.GetPlatform() == 10 || GameSettingLanguge.Language == 1)
             {
                 foreach (var item in ConfigHelper.RechargeGive_EN)
                 {
@@ -301,6 +301,11 @@ namespace ET
                 EventType.TikTokRiskControlInfo.Instance.RiskControlInfoHandler = (string text) => { self.OnGetRiskControlInfo(text); };
                 EventSystem.Instance.PublishClass(EventType.TikTokRiskControlInfo.Instance);
 #endif
+            }
+            else if (GlobalHelp.GetPlatform() == 10)
+            {
+                self.Loading.SetActive(true);
+                await AptoidePaymentHelper.Buy(self.ZoneScene(), chargetNumber);
             }
             else if (GlobalHelp.GetPlatform() == 7 && GlobalHelp.GetBigVersion() >= 23)
             {

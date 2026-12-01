@@ -1,5 +1,7 @@
 ﻿using System;
 
+using System.Collections.Generic;
+
 namespace ET
 {
     [Timer(TimerType.DBSaveTimer)]
@@ -55,6 +57,28 @@ namespace ET
 
     public static class DBSaveComponentSystem
     {
+        /// <summary>
+        /// 复用通用保存协议，仅保存调用方明确传入的组件，等待数据库保存完成后返回。
+        /// 不清空 EntityChangeTypeSet，其他待保存数据仍由原自动保存流程负责。
+        /// </summary>
+        public static async ETTask SaveComponents(this DBSaveComponent self, params Entity[] components)
+        {
+            Unit unit = self.GetParent<Unit>();
+            M2D_SaveUnit request = new M2D_SaveUnit { UnitId = unit.Id, WaitForSave = true };
+            HashSet<Type> savedTypes = new HashSet<Type>();
+            foreach (Entity component in components)
+            {
+                if (component == null || component.IsDisposed || component.Id != unit.Id || !(component is IUnitCache))
+                    throw new InvalidOperationException("待保存组件不存在或不属于当前角色。");
+                if (!savedTypes.Add(component.GetType())) continue;
+                request.EntityTypes.Add(component.GetType().FullName);
+                request.EntityBytes.Add(MongoHelper.ToBson(component));
+            }
+            D2M_SaveUnit response = (D2M_SaveUnit)await ActorMessageSenderComponent.Instance.Call(
+                DBHelper.GetDbCacheId(unit.DomainZone()), request);
+            if (response.Error != ErrorCode.ERR_Success)
+                throw new InvalidOperationException("角色组件尚未保存成功。");
+        }
        
         public static void AddChange(this DBSaveComponent self, Type t)
         {

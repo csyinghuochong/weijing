@@ -596,7 +596,7 @@ namespace ET
                 //self.HideNode.SetActive(false);
 #endif
             }
-            if (GlobalHelp.GetBigVersion() >= 23 && GlobalHelp.GetPlatform() == 7)
+            if (GlobalHelp.GetBigVersion() >= 23 && (GlobalHelp.GetPlatform() == 7 || GlobalHelp.GetPlatform() == 10))
             {
                 self.LoginType = LoginTypeEnum.Google.ToString();
 

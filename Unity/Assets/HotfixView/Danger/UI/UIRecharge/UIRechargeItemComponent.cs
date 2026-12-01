@@ -17,6 +17,7 @@ namespace ET
      
         public int RechargeNumber;
         public Action<int> ClickHandler;
+        public Action AptoidePriceChanged;
         public List<string> AssetPath = new List<string>();
     }
 
@@ -42,6 +43,8 @@ namespace ET
     {
         public override void Destroy(UIRechargeItemComponent self)
         {
+            if (self.AptoidePriceChanged != null && AptoidePaymentManager.Instance != null)
+                AptoidePaymentManager.Instance.ProductsChanged -= self.AptoidePriceChanged;
             for (int i = 0; i < self.AssetPath.Count; i++)
             {
                 if (!string.IsNullOrEmpty(self.AssetPath[i]))
@@ -63,7 +66,7 @@ namespace ET
             self.Text_give.GetComponent<Text>().text = GameSettingLanguge.LoadLocalization("赠送") + " " +giveNumber.ToString();
             self.ZengSong.SetActive(giveNumber > 0);
             string path = null;
-            if (GlobalHelp.GetPlatform() == 7 || GameSettingLanguge.Language == 1)
+            if (GlobalHelp.GetPlatform() == 7 || GlobalHelp.GetPlatform() == 10 || GameSettingLanguge.Language == 1)
             {
                 self.Text_ZuanShi.GetComponent<Text>().text = ConfigHelper.RechargeToDiamond_EN[recharge].ToString();
                 self.Text_RMB.GetComponent<Text>().text = "$" + recharge.ToString();
@@ -84,6 +87,24 @@ namespace ET
             self.ImageIcon.GetComponent<Image>().sprite = sp;
             self.ImageIcon.GetComponent<Image>().SetNativeSize();
             self.ImageIcon.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
+            if (GlobalHelp.GetPlatform() == 10)
+            {
+                if (self.AptoidePriceChanged == null)
+                {
+                    self.AptoidePriceChanged = () => self.RefreshAptoidePrice();
+                    AptoidePaymentManager.GetOrCreate().ProductsChanged += self.AptoidePriceChanged;
+                }
+                self.RefreshAptoidePrice();
+            }
+        }
+
+        public static void RefreshAptoidePrice(this UIRechargeItemComponent self)
+        {
+            string product = "pay_" + self.RechargeNumber;
+            AptoidePaymentManager manager = AptoidePaymentManager.GetOrCreate();
+            string price = manager.GetPrice(product);
+            self.Text_RMB.GetComponent<Text>().text = string.IsNullOrEmpty(price) ? "Unavailable" : price;
+            self.ButtonCharge.GetComponent<Button>().interactable = !string.IsNullOrEmpty(price);
         }
 
         public static void OnImageButton(this UIRechargeItemComponent self)
