@@ -11,28 +11,59 @@ namespace ET
 
         public static void Initialize()
         {
-            AptoidePaymentManager manager = AptoidePaymentManager.GetOrCreate();
-            manager.PendingPurchasesChanged = RetryPending;
-            manager.PaymentError = OnError;
+            PublishInitialize(false);
         }
 
         public static void EnterGame(Scene scene)
         {
             if (GlobalHelp.GetPlatform() != 10) return;
-            Initialize();
-            AptoidePaymentManager manager = AptoidePaymentManager.Instance;
-            manager.InitializeBilling();
-            manager.RefreshPurchases();
+            PublishInitialize(true);
+        }
+
+        private static void PublishInitialize(bool startConnection)
+        {
+            EventSystem.Instance.PublishClass(new EventType.AptoideBillingInitialize
+            {
+                StartConnection = startConnection, PendingChanged = RetryPending, Error = OnError
+            });
+        }
+
+        public static void RefreshPurchases()
+        {
+            EventSystem.Instance.PublishClass(new EventType.AptoideBillingRefresh());
+        }
+
+        public static AptoideProductInfo GetProduct(string productId)
+        {
+            AptoideProductInfo product = new AptoideProductInfo();
+            EventSystem.Instance.PublishClass(new EventType.AptoideBillingGetProduct
+            {
+                ProductId = productId, Result = value => product = value
+            });
+            return product;
+        }
+
+        public static void ProductListener(bool subscribe, Action changed)
+        {
+            EventSystem.Instance.PublishClass(new EventType.AptoideBillingProductListener
+            {
+                Subscribe = subscribe, Changed = changed
+            });
         }
 
         public static async ETTask Buy(Scene scene, int amount)
         {
             if (creatingOrder) return;
-            AptoidePaymentManager manager = AptoidePaymentManager.GetOrCreate();
             string product = "pay_" + amount;
-            if (!manager.CanPurchase(product))
+            AptoideProductInfo details = GetProduct(product);
+            if (!details.Supported)
             {
-                manager.InitializeBilling();
+                OnError("This app version does not support Aptoide payments. Please update the app.");
+                return;
+            }
+            if (!details.CanPurchase)
+            {
+                PublishInitialize(true);
                 OnError("Product is not ready. Please try again shortly.");
                 return;
             }
@@ -50,7 +81,10 @@ namespace ET
                     OnError("Unable to create a purchase order. Please try again.");
                     return;
                 }
-                manager.Buy(product, order.OrderId, order.AccountId);
+                EventSystem.Instance.PublishClass(new EventType.AptoideBillingBuy
+                {
+                    ProductId = product, OrderId = order.OrderId, AccountId = order.AccountId
+                });
             }
             catch (Exception exception)
             {
@@ -67,29 +101,32 @@ namespace ET
             Session session = scene.GetComponent<SessionComponent>()?.Session;
             AccountInfoComponent account = scene.GetComponent<AccountInfoComponent>();
             if (session == null || session.IsDisposed || account == null || account.CurrentRoleId == 0) return;
-            string prefix = AptoidePaymentConfig.RoleOrderPrefix(account.ServerId, account.CurrentRoleId);
-            foreach (AptoidePaymentReceipt receipt in AptoidePaymentManager.Instance.GetPendingPurchases())
+            AptoidePurchaseInfo[] purchases = Array.Empty<AptoidePurchaseInfo>();
+            EventSystem.Instance.PublishClass(new EventType.AptoideBillingGetPending
             {
-                if (receipt == null || string.IsNullOrEmpty(receipt.DeveloperPayload) ||
-                    !receipt.DeveloperPayload.StartsWith(prefix, StringComparison.Ordinal) ||
+                ServerId = account.ServerId, RoleId = account.CurrentRoleId, Result = value => purchases = value
+            });
+            foreach (AptoidePurchaseInfo receipt in purchases)
+            {
+                if (receipt == null || string.IsNullOrEmpty(receipt.OrderId) ||
                     string.IsNullOrEmpty(receipt.PurchaseToken) || !Verifying.Add(receipt.PurchaseToken)) continue;
                 Verify(scene, session, account.CurrentRoleId, receipt).Coroutine();
             }
             SetLoading(false);
         }
 
-        private static async ETTask Verify(Scene scene, Session session, long role, AptoidePaymentReceipt receipt)
+        private static async ETTask Verify(Scene scene, Session session, long role, AptoidePurchaseInfo receipt)
         {
             try
             {
                 M2C_AptoideVerifyPurchaseResponse result = (M2C_AptoideVerifyPurchaseResponse)await session.Call(
                     new C2M_AptoideVerifyPurchaseRequest
                     {
-                        ProductId = receipt.ProductId, PurchaseToken = receipt.PurchaseToken, OrderId = receipt.DeveloperPayload
+                        ProductId = receipt.ProductId, PurchaseToken = receipt.PurchaseToken, OrderId = receipt.OrderId
                     });
                 if (scene.IsDisposed || session.IsDisposed || scene.GetComponent<AccountInfoComponent>().CurrentRoleId != role) return;
                 if (result.Error == ErrorCode.ERR_Success)
-                    AptoidePaymentManager.Instance.CompleteVerifiedPurchase(receipt.PurchaseToken);
+                    EventSystem.Instance.PublishClass(new EventType.AptoideBillingConsume { PurchaseToken = receipt.PurchaseToken });
                 else Debug.LogWarning("Aptoide order remains pending; confirmation will be retried.");
             }
             catch (Exception exception) { Log.Error("Aptoide confirmation deferred: " + exception.GetType().Name); }

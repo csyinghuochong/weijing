@@ -43,8 +43,8 @@ namespace ET
     {
         public override void Destroy(UIRechargeItemComponent self)
         {
-            if (self.AptoidePriceChanged != null && AptoidePaymentManager.Instance != null)
-                AptoidePaymentManager.Instance.ProductsChanged -= self.AptoidePriceChanged;
+            if (self.AptoidePriceChanged != null)
+                AptoidePaymentHelper.ProductListener(false, self.AptoidePriceChanged);
             for (int i = 0; i < self.AssetPath.Count; i++)
             {
                 if (!string.IsNullOrEmpty(self.AssetPath[i]))
@@ -92,7 +92,7 @@ namespace ET
                 if (self.AptoidePriceChanged == null)
                 {
                     self.AptoidePriceChanged = () => self.RefreshAptoidePrice();
-                    AptoidePaymentManager.GetOrCreate().ProductsChanged += self.AptoidePriceChanged;
+                    AptoidePaymentHelper.ProductListener(true, self.AptoidePriceChanged);
                 }
                 self.RefreshAptoidePrice();
             }
@@ -101,9 +101,9 @@ namespace ET
         public static void RefreshAptoidePrice(this UIRechargeItemComponent self)
         {
             string product = "pay_" + self.RechargeNumber;
-            AptoidePaymentManager manager = AptoidePaymentManager.GetOrCreate();
-            string price = manager.GetPrice(product);
-            self.Text_RMB.GetComponent<Text>().text = string.IsNullOrEmpty(price) ? "Unavailable" : price;
+            AptoideProductInfo details = AptoidePaymentHelper.GetProduct(product);
+            string price = details.Price;
+            self.Text_RMB.GetComponent<Text>().text = !details.Supported ? "Update app" : (string.IsNullOrEmpty(price) ? "Unavailable" : price);
             self.ButtonCharge.GetComponent<Button>().interactable = !string.IsNullOrEmpty(price);
         }
 
