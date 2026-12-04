@@ -865,7 +865,7 @@ namespace ET
             MessageHelper.SendToClient(self.GetParent<Unit>(), new M2C_PetDataUpdate() { UpdateType = (int)UserDataType.PetStatus, PetId = petId, UpdateTypeValue = petstatu.ToString() });
         }
 
-        //增加等级
+        //增加经验，并结算经验足够的所有等级。
         public static void PetAddExp(this PetComponent self, RolePetInfo rolePetInfo, int exp)
         {
             if (rolePetInfo == null)
@@ -873,16 +873,22 @@ namespace ET
                 return;
             }
 
-            int maxLv = GlobalValueConfigCategory.Instance.Get(41).Value2;
-            int newExp = rolePetInfo.PetExp + exp;
-            ExpConfig xiulianconf1 = ExpConfigCategory.Instance.Get(rolePetInfo.PetLv);
-            if (newExp >= xiulianconf1.PetUpExp && rolePetInfo.PetLv < maxLv)
+            int playerLv = self.GetParent<Unit>().GetComponent<UserInfoComponent>().UserInfo.Lv;
+            int maxLv = Math.Min(GlobalValueConfigCategory.Instance.Get(41).Value2, playerLv + 5);
+            long newExp = (long)rolePetInfo.PetExp + exp;
+            // 散步提取可能积累多级经验；每升一级重新读取需求，达到上限后不再扣经验。
+            while (rolePetInfo.PetLv < maxLv)
             {
+                int requiredExp = ExpConfigCategory.Instance.Get(rolePetInfo.PetLv).PetUpExp;
+                if (requiredExp <= 0 || newExp < requiredExp)
+                {
+                    break;
+                }
                 self.PetAddLv(rolePetInfo, 1);
-                newExp -= xiulianconf1.PetUpExp;
+                newExp -= requiredExp;
             }
 
-            rolePetInfo.PetExp = newExp;
+            rolePetInfo.PetExp = (int)Math.Min(newExp, int.MaxValue);
 
             //通知客户端
             MessageHelper.SendToClient(self.GetParent<Unit>(), new M2C_PetDataUpdate() { UpdateType = (int)UserDataType.Exp, PetId = rolePetInfo.Id, UpdateTypeValue = rolePetInfo.PetExp.ToString() });
