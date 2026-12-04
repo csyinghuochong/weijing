@@ -81,8 +81,6 @@ namespace ET
             self.ButtonAliPay.GetComponent<Button>().onClick.AddListener(self.OnButtonAliPay);
             self.ButtonWeiXix.GetComponent<Button>().onClick.AddListener(self.OnButtonWeiXix);
 
-            self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType = 1;
-
             uIPageViewComponent.OnSelectIndex(0);
         }
     }
@@ -128,7 +126,8 @@ namespace ET
                 RiskControlInfo = riskControl,
                 RechargeNumber = rechargeNumber,
                 PayType = self.PayType,
-                RechargeType = self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType
+                // 周卡页面只能创建周卡订单，不能读取会被其他界面修改的共享类型。
+                RechargeType = 1
             };
 
             M2C_RechargeResponse sendChatResponse = (M2C_RechargeResponse)await self.DomainScene().GetComponent<SessionComponent>().Session.Call(c2E_GetAllMailRequest);
@@ -188,7 +187,7 @@ namespace ET
                 EventType.XiaoQiOnPay.Instance.ZoneScene = self.ZoneScene();
                 EventType.XiaoQiOnPay.Instance.GameOrderId = sendChatResponse.Message;
                 EventType.XiaoQiOnPay.Instance.RechargeNumber = rechargeNumber;
-                EventType.XiaoQiOnPay.Instance.RechargeType = self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType;
+                EventType.XiaoQiOnPay.Instance.RechargeType = 1;
                 EventSystem.Instance.PublishClass(EventType.XiaoQiOnPay.Instance);
             }
         }
@@ -230,6 +229,8 @@ namespace ET
             await ETTask.CompletedTask;
             int chargetNumber = self.uIPageViewComponent.CurrentIndex == 0 ? 30 : 98;
             self.ReChargeNumber = chargetNumber;
+            // IAP 回调仍有旧的共享类型参数，仅在购买时同步；iOS 发货由服务端验单商品决定。
+            self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType = 1;
 #if UNITY_IPHONE
             //拉起ios支付
                                 self.PayType = PayTypeEnum.IOSPay;
@@ -240,7 +241,7 @@ namespace ET
             C2M_RechargeRequest c2E_GetAllMailRequest = new C2M_RechargeRequest() { 
             RechargeNumber = chargetNumber,
             PayType = PayTypeEnum.IOSPay,
-            RechargeType = self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType
+            RechargeType = 1
             };
             self.DomainScene().GetComponent<SessionComponent>().Session.Call(c2E_GetAllMailRequest).Coroutine();
 #else
@@ -280,7 +281,7 @@ namespace ET
                 { 
                     RechargeNumber = chargetNumber, 
                     PayType = PayTypeEnum.Google, 
-                    RechargeType = self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType
+                    RechargeType = 1
                 };
                 self.DomainScene().GetComponent<SessionComponent>().Session.Call(c2E_GetAllMailRequest).Coroutine();
             }

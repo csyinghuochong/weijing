@@ -125,7 +125,6 @@ namespace ET
             self.ButtonWeiXin.SetActive(false);    
 #endif
 
-            self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType = 0;
         }
     }
 
@@ -286,6 +285,8 @@ namespace ET
                 return;
             }
             self.ReChargeNumber = chargetNumber;
+            // 界面可能一直保留，购买时重设类型，避免沿用上次周卡购买的类型。
+            self.ZoneScene().GetComponent<AccountInfoComponent>().RechargeType = 0;
 
 #if UNITY_IPHONE
             self.Loading.SetActive(true);
