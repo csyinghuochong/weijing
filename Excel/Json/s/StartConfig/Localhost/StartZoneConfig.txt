@@ -237,4 +237,5 @@
 {"_t":"StartZoneConfig","_id":246,"DBConnection":"mongodb://localhost:27017/","PhysicZone":246,"DBName":"WJBeta246"},
 {"_t":"StartZoneConfig","_id":247,"DBConnection":"mongodb://localhost:27017/","PhysicZone":247,"DBName":"WJBeta247"},
 {"_t":"StartZoneConfig","_id":248,"DBConnection":"mongodb://localhost:27017/","PhysicZone":248,"DBName":"WJBeta248"},
+{"_t":"StartZoneConfig","_id":249,"DBConnection":"mongodb://localhost:27017/","PhysicZone":249,"DBName":"WJBeta249"},
 ]}
