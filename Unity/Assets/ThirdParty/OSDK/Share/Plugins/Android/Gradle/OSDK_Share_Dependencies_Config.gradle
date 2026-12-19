@@ -1,0 +1,3 @@
+    // OSDK_Share_Start，此行注释不能删除，用于自动化标记使用
+    implementation "com.bytedance.ttgame:gbsdk_optional_share_plugin:$version" 
+    // OSDK_Share_End，此行注释不能删除，用于自动化标记使用
