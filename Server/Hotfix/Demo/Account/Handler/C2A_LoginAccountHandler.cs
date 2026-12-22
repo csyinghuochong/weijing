@@ -115,7 +115,8 @@ namespace ET
                                 AccountName = request.AccountName,
                                 Password = request.Password,
                                 ThirdLogin = request.ThirdLogin,
-                                DeviceID = request.DeviceID
+                                DeviceID = request.DeviceID,
+                                HumeChannel = request.HumeChannel
                             });
 
                             if (centerAccount.Error == ErrorCode.ERR_LoginInfoExpire)
@@ -213,6 +214,7 @@ namespace ET
                             ThirdLogin = request.ThirdLogin,
                             DeviceID = request.DeviceID,
                             OAID = request.OAID,
+                            HumeChannel = request.HumeChannel,
                         });
                         PlayerInfo centerPlayerInfo = centerAccount.PlayerInfo;
                         IsHoliday = centerAccount.IsHoliday;
@@ -432,7 +434,7 @@ namespace ET
                                 dBCenterDataCache.OldAccountTime = TimeInfo.Instance.ToDateTime(oldCreateTime).ToString();
                             }
                             dBCenterDataCache.AccountName = request.AccountName;
-                            dBCenterDataCache.OnLogin(request.DeviceName);
+                            dBCenterDataCache.OnLogin(request.DeviceName, request.HumeChannel);
                             await Game.Scene.GetComponent<DBComponent>().Save(202, dBCenterDataCache);
                         }
                        

@@ -1324,6 +1324,9 @@ namespace ET
 		[ProtoMember(13)]
 		public string DeviceName { get; set; }
 
+		[ProtoMember(14)]
+		public string HumeChannel { get; set; }
+
 	}
 
 	[Message(OuterOpcode.A2C_LoginAccount)]
@@ -7972,6 +7975,9 @@ namespace ET
 
 		[ProtoMember(5)]
 		public int RechargeType { get; set; }
+
+		[ProtoMember(6)]
+		public string HumeChannel { get; set; }
 
 	}
 

@@ -329,6 +329,9 @@ namespace ET
 		[ProtoMember(6)]
 		public string OAID { get; set; }
 
+		[ProtoMember(7)]
+		public string HumeChannel { get; set; }
+
 	}
 
 	[Message(InnerOpcode.Center2A_CheckAccount)]

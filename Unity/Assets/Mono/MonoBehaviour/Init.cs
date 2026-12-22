@@ -111,6 +111,11 @@ namespace ET
 		public Action<string> OnRiskControlInfoHandler;
         public Action<string> OnTikTokAccesstokenHandler;
 		public Action<string> OnGetDeviceOAIDHandler;
+        /// <summary>
+        /// 【分包渠道号回调】Mono 层读出 HumeSDK 渠道号后通过此委托回调热更层（照 OnGetDeviceOAIDHandler 模式）。
+        /// 仅 TikTokGuanFu8 官方包会触发；老包没有对应读取方法，不会回调。
+        /// </summary>
+        public Action<string> OnGetHumeChannelHandler;
         public Action OnApplicationQuitHandler;
 
 		public Action<int> OnGetKeyHandler;
@@ -737,6 +742,37 @@ namespace ET
             Log.ILog.Debug($"OnGetDeviceOAID: {oaid}");
             this.OnGetDeviceOAIDHandler?.Invoke(oaid);
         }
+
+        /// <summary>
+        /// 【分包渠道号】读取 HumeSDK 写入 APK 的渠道号，仅抖音官服包（TikTokGuanFu8）编译此方法。
+        /// 读出后通过 OnGetHumeChannelHandler 委托回调热更层，由热更层存进 AccountInfoComponent，
+        /// 登录时随 C2A_LoginAccount 上报到游戏服务器。老包不编译此方法，反射调用会安全跳过。
+        /// </summary>
+#if TikTokGuanFu8
+        [UnityEngine.Scripting.Preserve]
+        public void GetHumeChannel()
+        {
+            string channel = string.Empty;
+            try
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                using (var hume = new AndroidJavaClass("com.bytedance.hume.readapk.HumeSDK"))
+                {
+                    channel = hume.CallStatic<string>("getChannel", this.jo);
+                }
+#else
+                channel = string.Empty;
+#endif
+            }
+            catch (System.Exception e)
+            {
+                Log.ILog.Debug($"Init.GetHumeChannel: 异常 {e}");
+                channel = string.Empty;
+            }
+            Log.ILog.Debug($"Init.GetHumeChannel: {channel}");
+            this.OnGetHumeChannelHandler?.Invoke(channel);
+        }
+#endif
 
         /// <summary>
         ///  由接入方实现，通过游戏服务端向抖音游戏服务端校验用户登录态、获取sdk_open_id，参考服务端接入登录验证部分

@@ -41,6 +41,8 @@ namespace ET
 
         public string DeviceID;
 
+        public string HumeChannel;  // 抖音官服包分包渠道号（仅安卓抖音包有值），用于充值订单归因
+
         public List<KeyValuePairLong> CreateRoleList = new List<KeyValuePairLong>();
 
         public List<int> IsUpperList = new List<int>();

@@ -59,6 +59,8 @@ namespace ET
 		public int Root = 0;
 		public string DeviceID = string.Empty;
         public string OAID = string.Empty;
+        //分包渠道号（HumeSDK 读取，仅抖音官服包有效，登录时随协议上报）
+        public string HumeChannel = string.Empty;
 
         //当前系统设置语言
         public int CurSystemLanguage;

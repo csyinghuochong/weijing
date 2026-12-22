@@ -53,6 +53,7 @@ namespace ET
                 int age_type = zoneScene.GetComponent<AccountInfoComponent>().Age_Type;
                 string deviceid = zoneScene.GetComponent<AccountInfoComponent>().DeviceID;
                 string oaid = zoneScene.GetComponent<AccountInfoComponent>().OAID;
+                string humeChannel = zoneScene.GetComponent<AccountInfoComponent>().HumeChannel;
                 accountSession = zoneScene.GetComponent<NetKcpComponent>().Create(NetworkHelper.ToIPEndPoint(address));
                 a2CLoginAccount = (A2C_LoginAccount)await accountSession.Call(new C2A_LoginAccount() { 
                     AccountName = account,
@@ -63,7 +64,8 @@ namespace ET
                     age_type = age_type,
                     DeviceID = deviceid,
                     OAID = oaid,
-                    DeviceName = devivename
+                    DeviceName = devivename,
+                    HumeChannel = humeChannel
             });
             }
             catch (Exception e)

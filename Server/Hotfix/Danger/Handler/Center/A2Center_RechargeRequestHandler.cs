@@ -15,6 +15,11 @@ namespace ET
                 int zone = scene.DomainZone();
                 Log.Warning($"A2Center_RechargeRequest: {scene.DomainZone()}");
                 List<DBCenterAccountInfo> resulets = await Game.Scene.GetComponent<DBComponent>().Query<DBCenterAccountInfo>(zone, d => d.Id == request.AccountId);
+                // 分包渠道号写进订单：从账号记录取（登录时由安卓抖音包上报），与订单永久绑定，供营收归因
+                if (resulets.Count > 0 && !string.IsNullOrEmpty(resulets[0].HumeChannel))
+                {
+                    request.RechargeInfo.HumeChannel = resulets[0].HumeChannel;
+                }
                 // 订单去重、等待数据库保存完成后再回复，也适用于其他支付渠道。
                 // 本次仅对新接入的 Aptoide 启用，保留老渠道原有流程，避免扩大本次改动的影响范围。
                 // 这里只保存账号充值记录；验单、发货及防止重复发钻石由 Aptoide 支付处理逻辑负责。

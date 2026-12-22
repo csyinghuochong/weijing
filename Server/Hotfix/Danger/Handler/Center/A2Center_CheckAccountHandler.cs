@@ -90,6 +90,14 @@ namespace ET
                     //Console.WriteLine($"更新设备id:  {dBCenterAccountInfo.Account}  {request.DeviceID}");
                 }
             }
+
+            // 抖音官服包分包渠道号：只有安卓抖音包会带值，非空且与记录不同才更新，供充值订单归因
+            if (dBCenterAccountInfo != null && !string.IsNullOrEmpty(request.HumeChannel) && dBCenterAccountInfo.HumeChannel != request.HumeChannel)
+            {
+                dBCenterAccountInfo.HumeChannel = request.HumeChannel;
+                await Game.Scene.GetComponent<DBComponent>().Save<DBCenterAccountInfo>(202, dBCenterAccountInfo);
+                //Console.WriteLine($"更新分包渠道号:  {dBCenterAccountInfo.Account}  {request.HumeChannel}");
+            }
             
             if (dBCenterAccountInfo != null)
             {

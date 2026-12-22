@@ -355,6 +355,13 @@ namespace ET
                         Game.EventSystem.PublishClass(EventType.TapTapGetOAID.Instance);
                     }
 				}
+                // 抖音官服包（Platform==8）读取分包渠道号，登录时随协议上报到游戏服务器。
+                // 老包无对应桥接方法，事件处理器内部反射会安全跳过，不会崩溃。
+                if (GlobalHelp.GetPlatform() == 8)
+                {
+                    EventType.GetHumeChannel.Instance.ZoneScene = self.ZoneScene();
+                    Game.EventSystem.PublishClass(EventType.GetHumeChannel.Instance);
+                }
                 if (GlobalHelp.GetBigVersion() >= 24)
                 {
                     Log.ILog.Debug("eventType.GetSysRegionInfo.Instance");
@@ -1508,6 +1515,16 @@ namespace ET
 		
                 self.RequestLoginV20(account, password, loginType).Coroutine();
             }
+        }
+
+        /// <summary>
+        /// 接收 Mono 层 HumeSDK 读出的分包渠道号，保存到 AccountInfoComponent，
+        /// 登录时由 LoginHelper 随 C2A_LoginAccount 上报到游戏服务器。
+        /// </summary>
+        public static void OnGetHumeChannel(this UILoginComponent self, string channel)
+        {
+            self.AccountInfoComponent.HumeChannel = channel ?? string.Empty;
+            Log.ILog.Debug($"OnGetHumeChannel:{channel}");
         }
 
 		public static void OnGetDeviceOAID(this UILoginComponent self, string oaid)

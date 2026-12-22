@@ -1114,6 +1114,17 @@ namespace ET
             public Scene ZoneScene;
         }
 
+        /// <summary>
+        /// 请求读取分包渠道号（HumeSDK）。热更层抛此事件 → 事件处理器反射调用 Mono 层 GetHumeChannel，
+        /// Mono 层读出渠道号后经 OnGetHumeChannelHandler 回调 → 保存到 AccountInfoComponent.HumeChannel。
+        /// 老包 Mono 层无对应方法/委托，反射会安全跳过，不会崩溃。
+        /// </summary>
+        public class GetHumeChannel : DisposeObject
+        {
+            public static readonly GetHumeChannel Instance = new GetHumeChannel();
+            public Scene ZoneScene;
+        }
+
         public class TapTapShare : DisposeObject
         {
             public static readonly TapTapShare Instance = new TapTapShare();

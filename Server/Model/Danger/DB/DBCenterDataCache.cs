@@ -62,13 +62,21 @@ namespace ET
 
         public string IP;    //上次登陆ip
 
-        public void OnLogin(string devicename)
+        //分包渠道号（HumeSDK 读取，随 C2A_LoginAccount 上报）
+        public string HumeChannel;
+
+        public void OnLogin(string devicename, string humeChannel = null)
         {
             if (this.TotalLoginNumber == 0)
             { 
                 this.FirstLoginTime = TimeHelper.DateTimeNow().ToString();
             }
-            this.DeviceName = devicename;   
+            this.DeviceName = devicename;
+            //渠道号只在非空时覆盖，避免老包/未取到渠道号时把已有值冲掉
+            if (!string.IsNullOrEmpty(humeChannel))
+            {
+                this.HumeChannel = humeChannel;
+            }
             this.TotalLoginNumber++;
         }
 
