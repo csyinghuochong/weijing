@@ -24,10 +24,10 @@ MonoBehaviour:
   showSectionVersion: 1
   showSectionSampleCenter: 1
   showInit: 0
-  showGameRole: 1
-  showAuthorize: 1
+  showGameRole: 0
+  showAuthorize: 0
   showUnion: 0
-  showDataLink: 1
+  showDataLink: 0
   showAd: 0
   showAdConfig: 0
   showRewardAd: 0

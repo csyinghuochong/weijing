@@ -90,14 +90,14 @@ namespace ET
         [SerializeField]
         public bool OueNetMode;
         [SerializeField]
-        public int BigVersion = 27;
+        public int BigVersion = 28;
         //17部分包含抖音sdk能力 18(模拟器检测) 19 3D视角  20 Tap实名  21tap设备Id
         //22客户端寻路 23渠道包/Google     24tapv4登陆(待定) unity20220362+osdkdatalink 25网络状态检测+tap付费在线sdk
-        //26NavMeshAI  27小七
+        //26NavMeshAI  27小七   28抖音分享
         [SerializeField]
-        public int BigVersionIOS = 27;
+        public int BigVersionIOS = 28;
         //17部分包含抖音sdk能力 18(模拟器检测) 19 3D视角  20 Tap实名  21tap设备Id Apple登陆
-        //22客户端寻路 23渠道包/Google 24ios评分  25网络状态检测  26NavMeshAI 27小七
+        //22客户端寻路 23渠道包/Google 24ios评分  25网络状态检测  26NavMeshAI 27小七  28抖音分享
         [SerializeField]
         public CodeMode CodeMode = CodeMode.Mono;
         [SerializeField]
@@ -779,7 +779,7 @@ namespace ET
 #endif
         }
 
-        public void TikTokShareImage(string strings_1, string strings_2)
+		public void TikTokShareImage(string strings_1, string strings_2)
         {
             if (this.Platform != 5)
             {
@@ -791,6 +791,50 @@ namespace ET
 #else
 #endif
         }
+
+        /// <summary>
+        /// 【抖音官方包 OSDK Share 桥接】真正调用 OSDK 分享 SDK 的实现放在 Mono 层（随包发布），
+        /// 通过 TikTokGuanFu8 编译宏隔离：只有抖音官方包才会编译进这段 SDK 调用代码。
+        /// <para>热更层（DouyinShareHelper）不直接引用任何 OSDK 类型，只通过反射以基础类型参数调用本方法。
+        /// 老包（非 TikTokGuanFu8）的 Mono 层没有这个方法，反射调用会安全跳过，不会抛 TypeLoadException 崩溃。</para>
+        /// <para>参数：shareType 1=视频到发布页 2=图片到发布页 3=图片到好友/群 4=图文混排到发布页；
+        /// mediaPaths 为沙盒本地路径数组；callback(errorCode, message)，errorCode=0 表示成功。</para>
+        /// </summary>
+#if TikTokGuanFu8
+        [UnityEngine.Scripting.Preserve]
+        public void TikTokShareOSDK(int shareType, string[] mediaPaths, string title, string text, string[] hashTags, bool shareToPublish, System.Action<int, string> callback)
+        {
+            try
+            {
+                var model = new Douyin.Game.ShareModel
+                {
+                    ShareType = (Douyin.Game.ShareTypeEnum)shareType,
+                    MediaSource = Douyin.Game.MediaSourceEnum.SANDBOX,
+                    MediaPathArray = mediaPaths,
+                    ShareToPublishOption = new Douyin.Game.ShareSceneDouyinOption
+                    {
+                        Title = title,
+                        Text = text,
+                        HashTags = hashTags,
+                        State = string.Empty,
+                        ShareToPublish = shareToPublish,
+                    },
+                };
+
+                Douyin.Game.OSDK.GetService<Douyin.Game.IShareService>().Share(model, entity =>
+                {
+                    int code = entity == null ? -1 : (int)entity.ErrorEnum;
+                    string msg = entity == null ? string.Empty : entity.Message;
+                    callback?.Invoke(code, msg);
+                });
+            }
+            catch (System.Exception e)
+            {
+                Log.ILog.Debug($"Init.TikTokShareOSDK: 异常 {e}");
+                callback?.Invoke(-1, e.Message);
+            }
+        }
+#endif
 
             public async ETTask<string> TapTapLogin_2()
         {

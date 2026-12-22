@@ -34,7 +34,9 @@ namespace ET
             self.FenXiang_TikTok = rc.Get<GameObject>("FenXiang_TikTok");
             self.Text_tip1 = rc.Get<GameObject>("Text_tip1");
             self.Button_Taptap = rc.Get<GameObject>("Button_Taptap");
-            self.FenXiang_TikTok.SetActive(false);
+            // 抖音官方分享（OSDK Share）的 Mono 层桥接只在大版本 >= 28 的包里编译，
+            // 老包没有该方法，隐藏入口避免点了没反应。判断走热更层已有的 GetBigVersion()，不引用任何新代码。
+            self.FenXiang_TikTok.SetActive(GlobalHelp.GetBigVersion() >= 28);
 
             //if (GlobalHelp.GetPlatform() == 5)
             //{
@@ -68,8 +70,9 @@ namespace ET
 
             self.Button_Taptap.SetActive(false );
 
-            ButtonHelp.AddListenerEx(self.FenXiang_TikTok.transform.Find("Button_Share").gameObject, self.OnTikTokShare);
-            ButtonHelp.AddListenerEx(self.FenXiang_TikTok.transform.Find("Button_Friend").gameObject, self.OnTikTokShare);
+            ButtonHelp.AddListenerEx(self.FenXiang_TikTok.transform.Find("Button_Share").gameObject, () => { self.OnTikTokShare(0); });
+            ButtonHelp.AddListenerEx(self.FenXiang_TikTok.transform.Find("Button_Friend").gameObject, () => { self.OnTikTokShare(1); });
+            ButtonHelp.AddListenerEx(self.FenXiang_TikTok.transform.Find("Button_Video").gameObject, () => { self.OnTikTokShare(2); });
 
             GameObject.Find("Global").GetComponent<Init>().OnShareHandler = (int pType, bool value) => { self.OnShareHandler(pType, value).Coroutine(); };
             self.RequestPopularizeCode().Coroutine();
@@ -256,15 +259,34 @@ namespace ET
         }
 
         public static void OnTikTokShareHandler(this UIFenXiangSetComponent self, int sharemode, bool sucess)
-        { 
-            
+        {
+            // 抖音分享成功回调（sharemode=8 复用原有分享奖励约定）
+            Log.ILog.Debug($"OnTikTokShareHandler: mode={sharemode}, success={sucess}");
+            if (sucess)
+            {
+                self.ShareType = sharemode;
+                self.OnShareHandler(sharemode, true).Coroutine();
+            }
+            else
+            {
+                FloatTipManager.Instance.ShowFloatTipDi(GameSettingLanguge.LoadLocalization("分享失败，请重试！"));
+            }
         }
 
         public static void OnTikTokShare(this UIFenXiangSetComponent self)
         {
-            Log.ILog.Debug($"OnTikTokShare:");
+            self.OnTikTokShare(0);
+        }
+
+        /// <summary>
+        /// 抖音分享入口。shareMode: 0=图片到发布页，1=图片到好友/群，2=视频到发布页。
+        /// </summary>
+        public static void OnTikTokShare(this UIFenXiangSetComponent self, int shareMode)
+        {
+            Log.ILog.Debug($"OnTikTokShare: mode={shareMode}");
             EventType.TikTokShare.Instance.ZoneScene = self.ZoneScene();
             EventType.TikTokShare.Instance.ShareHandler = self.OnTikTokShareHandler;
+            EventType.TikTokShare.Instance.ShareMode = shareMode;
             EventType.TikTokShare.Instance.ShareMessage = new List<string>() {
                 "https://img.71acg.net/kbdev/opensj/20230109/15243214265",
                 "https://l.tapdb.net/08MLKXV5?channel=rep-rep_d2ves97egb7"

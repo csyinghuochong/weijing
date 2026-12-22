@@ -23,4 +23,5 @@ namespace Douyin.Game
  组件服务泛型 T 包括：
  ICommonService：核心Core模块
  IDouyinService: 抖音授权模块
+ IShareService：分享模块
 */
