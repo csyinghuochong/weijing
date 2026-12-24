@@ -515,12 +515,13 @@ namespace ET
                 serverItems_1.Add(new ServerItem() { ServerId = 246, ServerIp = $"{ip}:20435", ServerName = "幻想之境", ServerOpenTime = 1795777200000, New = 0, Show = 1, PlatformList = new List<int>() { 0, 1, 2, 3, 4, 5, 6, 8, 100, 20001 } });
                 serverItems_1.Add(new ServerItem() { ServerId = 247, ServerIp = $"{ip}:20545", ServerName = "烈焰之心", ServerOpenTime = 1796382000000, New = 0, Show = 1, PlatformList = new List<int>() { 0, 1, 2, 3, 4, 5, 6, 8, 100, 20001 } });
                 serverItems_1.Add(new ServerItem() { ServerId = 248, ServerIp = $"{ip}:20595", ServerName = "万界之门", ServerOpenTime = 1796986800000, New = 0, Show = 1, PlatformList = new List<int>() { 0, 1, 2, 3, 4, 5, 6, 8, 100, 20001 } });
-
-
-                //2026/12/18 19:00:00 1797591600000 合区 xx-xx  xx/xx
-                //2026/12/18 19:00:00 1797591600000 新区 迷雾之森 249
-                //201-210为特殊区服
                 serverItems_1.Add(new ServerItem() { ServerId = 249, ServerIp = $"{ip}:20605", ServerName = "迷雾之森", ServerOpenTime = 1797591600000, New = 0, Show = 1, PlatformList = new List<int>() { 0, 1, 2, 3, 4, 5, 6, 8, 100, 20001 } });
+
+
+                //2026/12/25 19:00:00 1798196400000 合区 xx-xx  xx/xx
+                //2026/12/25 19:00:00 1798196400000 新区 祈愿星谷 250
+                //201-210为特殊区服
+                serverItems_1.Add(new ServerItem() { ServerId = 250, ServerIp = $"{ip}:20635", ServerName = "祈愿星谷", ServerOpenTime = 1798196400000, New = 0, Show = 1, PlatformList = new List<int>() { 0, 1, 2, 3, 4, 5, 6, 8, 100, 20001 } });
             }
 
             //google服务器
