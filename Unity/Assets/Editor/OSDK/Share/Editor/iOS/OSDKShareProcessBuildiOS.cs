@@ -14,7 +14,8 @@ namespace OSDK.Share.Editor.iOS
         private static void OnPostprocessBuild(BuildTarget buildTarget, string buildPath)
         {
             if (buildTarget != BuildTarget.iOS) return;
-            
+            if (buildTarget == BuildTarget.iOS) return; // iOS 不接入 OSDK Share，与 Core/DataLink/Douyin 的 iOS 钩子保持一致
+
             var projPath = PBXProject.GetPBXProjectPath(buildPath);
             var proj = new PBXProject();
             proj.ReadFromString(File.ReadAllText(projPath));

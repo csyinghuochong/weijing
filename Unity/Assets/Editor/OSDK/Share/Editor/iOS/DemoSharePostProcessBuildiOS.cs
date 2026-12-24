@@ -15,6 +15,7 @@ namespace Demo.Douyin.Game
         private static void OnPostprocessBuild(BuildTarget buildTarget, string buildPath)
         {
             if (buildTarget != BuildTarget.iOS) return;
+            if (buildTarget == BuildTarget.iOS) return; // iOS 不接入 OSDK Share
             if (!OSDKEditorHelper.IsBuildDemoScene()) return;
             
             var projPath = PBXProject.GetPBXProjectPath(buildPath);

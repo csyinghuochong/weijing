@@ -1,4 +1,4 @@
-#if UNITY_IOS
+#if false // iOS 不接入 OSDK Share
 namespace Douyin.Game
 {
     public class iOSShareErrorWrapper : BaseErrorWrapper<ShareErrorEnum, BaseErrorEntity<ShareErrorEnum>>

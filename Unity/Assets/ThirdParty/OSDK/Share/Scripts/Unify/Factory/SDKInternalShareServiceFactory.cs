@@ -19,7 +19,8 @@ namespace Douyin.Game
 #elif UNITY_ANDROID
             _shareService = new AndroidShareServiceImpl();
 #elif UNITY_IOS
-            _shareService = new iOSShareServiceImpl();
+            // iOS 不接入 OSDK Share，保持与 Core/DataLink/Douyin 工厂一致
+            //_shareService = new iOSShareServiceImpl();
 #endif
             return _shareService;
         }

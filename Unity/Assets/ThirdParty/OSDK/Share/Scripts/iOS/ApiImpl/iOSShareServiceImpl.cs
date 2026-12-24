@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-#if UNITY_IOS
+#if false // iOS 不接入 OSDK Share
 namespace Douyin.Game
 {
     public class iOSShareServiceImpl : IShareService
