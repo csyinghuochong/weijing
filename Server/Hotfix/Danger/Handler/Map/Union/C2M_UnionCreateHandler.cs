@@ -36,6 +36,7 @@ namespace ET
 
             if (d2GGetUnit.Error == ErrorCode.ERR_Success)
             {
+                unit.GetComponent<UserInfoComponent>().UpdateRoleMoneySub(UserDataType.Diamond, (-needDiamond).ToString(), true, ItemGetWay.CostItem);
                 unit.GetComponent<NumericComponent>().ApplyValue( NumericType.UnionLeader, 1, true);
                 unit.GetComponent<NumericComponent>().ApplyValue( NumericType.UnionId_0, d2GGetUnit.UnionId, true);
                 unit.GetComponent<UserInfoComponent>().UpdateRoleData(UserDataType.UnionName, request.UnionName);
